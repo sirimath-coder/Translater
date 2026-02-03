@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sirimath AI | Quantum Interface</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon: #00f2ff;
+            --glitch-red: #ff0055;
+            --bg-dark: #02050e;
+            --glass: rgba(10, 15, 28, 0.9);
+            --glass-border: rgba(0, 242, 255, 0.2);
+        }
+
+        /* --- Custom Scrollbar --- */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-dark); }
+        ::-webkit-scrollbar-thumb { 
+            background: var(--neon); 
+            border-radius: 10px;
+            box-shadow: 0 0 10px var(--neon);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-dark);
+            color: #fff;
+            min-height: 200vh; /* Allowed for scroll testing */
+            overflow-x: hidden;
+        }
+
+        /* --- PRE-LOADER --- */
+        #preloader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-dark); display: flex; flex-direction: column;
+            justify-content: center; align-items: center; z-index: 3000;
+            transition: opacity 0.8s ease-in-out;
+        }
+        .glitch-logo {
+            font-size: 4rem; font-weight: 900; position: relative;
+            color: #fff; text-transform: uppercase; animation: glitch-skew 1s infinite alternate;
+        }
+
+        /* --- Load Bar --- */
+        .loader-wrap { position: fixed; top: 0; width: 100%; height: 4px; z-index: 2000; }
+        #loading-bar {
+            width: 0%; height: 100%; background: var(--neon);
+            box-shadow: 0 0 15px var(--neon); transition: width 0.4s;
+        }
+
+        #bg-canvas { position: fixed; top: 0; left: 0; z-index: -1; opacity: 0.6; }
+
+        header {
+            padding: 15px; text-align: center; background: rgba(10, 15, 28, 0.8);
+            backdrop-filter: blur(10px); border-bottom: 1px solid var(--glass-border);
+            letter-spacing: 5px; color: var(--neon); text-shadow: 0 0 8px var(--neon);
+            position: sticky; top: 0; z-index: 100;
+        }
+
+        .section {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .glass-card {
+            background: var(--glass); backdrop-filter: blur(40px); border: 1px solid var(--glass-border);
+            border-radius: 12px; width: 100%; max-width: 900px; padding: 25px;
+            box-shadow: 0 0 40px rgba(0, 242, 255, 0.1);
+            transform: translateY(0);
+            transition: 0.5s ease;
+        }
+
+        .lang-pills {
+            display: flex; align-items: center; gap: 15px; margin: 0 auto 20px auto;
+            background: rgba(0,0,0,0.5); padding: 8px 20px; border-radius: 4px;
+            border: 1px solid var(--glass-border); width: fit-content;
+        }
+
+        select { background: transparent; color: #fff; border: none; outline: none; font-weight: 700; cursor: pointer; }
+
+        .editor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+        textarea {
+            width: 100%; height: 220px; background: rgba(0,0,0,0.3);
+            border: 1px solid var(--glass-border); border-radius: 4px;
+            padding: 15px; color: #fff; font-size: 1.1rem; resize: none; outline: none;
+            transition: 0.3s; font-family: 'Courier New', monospace;
+        }
+
+        .footer-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; }
+
+        .tool-btns { display: flex; gap: 10px; }
+
+        .icon-btn {
+            width: 40px; height: 40px; border-radius: 4px;
+            border: 1px solid var(--glass-border); background: rgba(255,255,255,0.03);
+            color: white; cursor: pointer; transition: 0.2s;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .icon-btn:hover { background: var(--neon); color: #000; box-shadow: 0 0 10px var(--neon); }
+
+        .execute-btn {
+            padding: 8px 20px; border-radius: 4px; background: var(--neon);
+            color: #000; font-weight: 800; border: none; cursor: pointer;
+            text-transform: uppercase; transition: 0.3s; font-size: 0.75rem; letter-spacing: 1px;
+        }
+
+        /* --- LOG SECTION --- */
+        #log-section { background: rgba(0,0,0,0.2); border-top: 1px solid var(--glass-border); }
+        .log-container { width: 100%; max-width: 900px; }
+        .log-entry {
+            background: rgba(255,255,255,0.02);
+            border-left: 3px solid var(--neon);
+            padding: 15px; margin-bottom: 10px;
+            border-radius: 0 8px 8px 0;
+            animation: slideIn 0.5s ease forwards;
+        }
+
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
+
+        @keyframes glitch-skew { 0% { transform: skew(1deg); } 100% { transform: skew(-1deg); } }
+
+        @media (max-width: 768px) { .editor-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+    <div id="preloader"><div class="glitch-logo">SIRIMATH</div></div>
+    <canvas id="bg-canvas"></canvas>
+    <div class="loader-wrap"><div id="loading-bar"></div></div>
+
+    <header>SIRIMATH AI INTERFACE</header>
+
+    <section class="section">
+        <div class="glass-card">
+            <div class="lang-pills">
+                <select id="langFrom"><option value="en-US">EN</option><option value="fr-FR">FR</option><option value="si-LK">SI</option></select>
+                <div style="color: var(--neon); cursor: pointer;" onclick="swap()">⇄</div>
+                <select id="langTo"><option value="si-LK">SI</option><option value="en-US">EN</option><option value="fr-FR">FR</option></select>
+            </div>
+
+            <div class="editor-grid">
+                <textarea id="inputText" placeholder="> INPUT_DATA"></textarea>
+                <textarea id="outputText" placeholder="> OUTPUT_DATA" readonly></textarea>
+            </div>
+
+            <div class="footer-actions">
+                <div class="tool-btns">
+                    <button id="micBtn" class="icon-btn" onclick="startVoice()">🎤</button>
+                    <button class="icon-btn" onclick="speak()">🔊</button>
+                    <button class="icon-btn" onclick="copy()">📋</button>
+                </div>
+                <button class="execute-btn" onclick="translateNow()">Execute</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="log-section" class="section">
+        <div class="log-container">
+            <h2 style="color: var(--neon); margin-bottom: 20px; letter-spacing: 3px;">SYSTEM_LOGS</h2>
+            <div id="history-list">
+                <div class="log-entry">> Initializing Sirimath AI Core... Ready.</div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        window.onload = () => {
+            setTimeout(() => {
+                document.getElementById('preloader').style.opacity = '0';
+                setTimeout(() => document.getElementById('preloader').style.display = 'none', 800);
+            }, 2000);
+        };
+
+        // --- BG CANVAS ---
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.onresize = resize; resize();
+        class Particle {
+            constructor() { this.x = Math.random() * canvas.width; this.y = Math.random() * canvas.height; this.vx = (Math.random() - 0.5) * 0.3; this.vy = (Math.random() - 0.5) * 0.3; }
+            update() { this.x += this.vx; this.y += this.vy; if (this.x < 0 || this.x > canvas.width) this.vx *= -1; if (this.y < 0 || this.y > canvas.height) this.vy *= -1; }
+            draw() { ctx.beginPath(); ctx.arc(this.x, this.y, 1, 0, Math.PI * 2); ctx.fillStyle = "rgba(0, 242, 255, 0.4)"; ctx.fill(); }
+        }
+        for(let i=0; i<60; i++) particles.push(new Particle());
+        function animate() {
+            ctx.clearRect(0,0,canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            for(let i=0; i<particles.length; i++) {
+                for(let j=i+1; j<particles.length; j++) {
+                    let d = Math.hypot(particles[i].x - particles[j].x, particles[i].y - particles[j].y);
+                    if(d < 120) { ctx.strokeStyle = `rgba(0, 242, 255, ${1 - d/120})`; ctx.lineWidth = 0.5; ctx.beginPath(); ctx.moveTo(particles[i].x, particles[i].y); ctx.lineTo(particles[j].x, particles[j].y); ctx.stroke(); }
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // --- TRANSLATE LOGIC ---
+        async function translateNow() {
+            const input = document.getElementById('inputText').value;
+            const from = document.getElementById('langFrom').value.split('-')[0];
+            const to = document.getElementById('langTo').value.split('-')[0];
+            const bar = document.getElementById('loading-bar');
+            if(!input) return;
+            bar.style.width = "40%";
+            try {
+                const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(input)}&langpair=${from}|${to}`);
+                const data = await res.json();
+                bar.style.width = "100%";
+                const translated = data.responseData.translatedText;
+                document.getElementById('outputText').value = translated;
+                
+                // Add to Log
+                addLog(input, translated);
+                
+                // --- ANIMATED SCROLL TO LOG ---
+                setTimeout(() => {
+                    document.getElementById('log-section').scrollIntoView({ behavior: 'smooth' });
+                }, 500);
+
+            } catch { alert("UPLINK FAILED"); }
+            finally { setTimeout(() => bar.style.width = "0%", 800); }
+        }
+
+        function addLog(q, a) {
+            const list = document.getElementById('history-list');
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.innerHTML = `<span style="color:var(--neon)">[IN]:</span> ${q} <br> <span style="color:var(--glitch-red)">[OUT]:</span> ${a}`;
+            list.prepend(entry);
+        }
+
+        function startVoice() {
+            const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if(!Speech) return;
+            const rec = new Speech();
+            rec.lang = document.getElementById('langFrom').value;
+            rec.onstart = () => document.getElementById('micBtn').classList.add('listening');
+            rec.onend = () => document.getElementById('micBtn').classList.remove('listening');
+            rec.onresult = (e) => { document.getElementById('inputText').value = e.results[0][0].transcript; translateNow(); };
+            rec.start();
+        }
+
+        function speak() {
+            const utterance = new SpeechSynthesisUtterance(document.getElementById('outputText').value);
+            utterance.lang = document.getElementById('langTo').value;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function copy() {
+            navigator.clipboard.writeText(document.getElementById('outputText').value);
+            alert("COPIED.");
+        }
+
+        function swap() {
+            let f = document.getElementById('langFrom');
+            let t = document.getElementById('langTo');
+            [f.value, t.value] = [t.value, f.value];
+        }
+    </script>
+</body>
+</html>
